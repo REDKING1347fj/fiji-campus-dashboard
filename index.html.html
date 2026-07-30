@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fiji Campus Bus & Weather Dashboard</title>
+  <style>
+    /* CSS Styling for a clean, modern, and responsive dashboard */
+    :root {
+      --primary-color: #0056b3;
+      --secondary-color: #28a745;
+      --error-color: #d9534f;
+      --background-color: #f4f7f6;
+      --card-background: #ffffff;
+      --text-color: #333333;
+      --border-radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background-color: var(--background-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .dashboard {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    h1 {
+      text-align: center;
+      color: var(--primary-color);
+      margin-bottom: 25px;
+    }
+
+    .card {
+      background: var(--card-background);
+      border-radius: var(--border-radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.1rem;
+      color: var(--primary-color);
+    }
+
+    .card p.description {
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 15px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background-color 0.2s ease-in-out;
+    }
+
+    button:hover {
+      background-color: #003d80;
+    }
+
+    #result {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 8px;
+      background-color: #eef4ff;
+      font-weight: bold;
+      text-align: center;
+      min-height: 20px;
+    }
+
+    /* Style applied only when an error message is shown */
+    #result.error {
+      background-color: #fdecea;
+      color: var(--error-color);
+    }
+
+    .weather-info p {
+      margin: 6px 0;
+    }
+
+    .weather-info .temp {
+      font-size: 1.6rem;
+      font-weight: bold;
+      color: var(--secondary-color);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard">
+    <h1>Fiji Campus Dashboard</h1>
+
+    <!-- ===================== BUS FARE CALCULATOR CARD ===================== -->
+    <div class="card">
+      <h2>Bus Fare Calculator</h2>
+      <p class="description">
+        Calculate how many bus rides you can take based on your budget
+        (assuming $1.50 per ride).
+      </p>
+
+      <label for="budgetInput">Enter your budget (FJD):</label>
+      <input type="number" id="budgetInput" placeholder="e.g., 10.00">
+
+      <button onclick="calculateRides()">Calculate Rides</button>
+
+      <!-- This box shows either the result or a red error message -->
+      <div id="result">Your results will appear here...</div>
+    </div>
+
+    <!-- ===================== WEATHER FORECAST CARD ===================== -->
+    <div class="card weather-info">
+      <h2>Nadi Weather Forecast</h2>
+      <p class="description">Today's simulated weather forecast for Nadi, Fiji.</p>
+      <p>Location: <strong id="location">Nadi, Fiji</strong></p>
+      <p>Condition: <span id="condition">--</span></p>
+      <p class="temp" id="temperature">--°C</p>
+      <p>Humidity: <span id="humidity">--%</span></p>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       BUS FARE CALCULATOR LOGIC
+       - Reads the value typed into the budget input box
+       - Validates it (must be a positive number)
+       - If valid: calculates rides = floor(budget / 1.50)
+       - If invalid (blank or negative): shows a red error message
+    ===================================================================== */
+    function calculateRides() {
+      const input = document.getElementById('budgetInput');
+      const resultBox = document.getElementById('result');
+      const farePerRide = 1.50;
+
+      // Convert the input value to a number. If the box is empty,
+      // input.value is "" which Number() turns into 0 - so we check
+      // for an empty string separately from the number check below.
+      const rawValue = input.value.trim();
+      const budget = Number(rawValue);
+
+      // Validation: reject empty input, non-numbers, and negative numbers
+      if (rawValue === '' || isNaN(budget) || budget < 0) {
+        resultBox.textContent = 'Please enter a valid positive dollar amount.';
+        resultBox.classList.add('error');
+        return;
+      }
+
+      // Valid input: calculate how many full rides the budget allows
+      const rides = Math.floor(budget / farePerRide);
+      resultBox.textContent = `With $${budget.toFixed(2)} FJD, you can take ${rides} bus ride(s).`;
+      resultBox.classList.remove('error');
+    }
+
+    /* =====================================================================
+       WEATHER FORECAST LOGIC (SIMULATED)
+       - Real apps would call a live weather API (e.g., OpenWeatherMap),
+         but that requires an API key. For this lab, we simulate a
+         realistic Nadi forecast so the app works instantly, offline,
+         and without any setup.
+       - To use a REAL weather API instead, replace the body of this
+         function with a fetch() call to your chosen weather service.
+    ===================================================================== */
+    function loadWeather() {
+      try {
+        // Simulated data - Nadi is generally warm and humid
+        const conditions = ['Sunny', 'Partly Cloudy', 'Cloudy / Overcast', 'Light Showers'];
+        const condition = conditions[Math.floor(Math.random() * conditions.length)];
+        const temperature = (28 + Math.random() * 4).toFixed(1); // ~28-32°C
+        const humidity = Math.floor(65 + Math.random() * 15);   // ~65-80%
+
+        document.getElementById('condition').textContent = condition;
+        document.getElementById('temperature').textContent = `${temperature}°C`;
+        document.getElementById('humidity').textContent = `${humidity}%`;
+      } catch (error) {
+        // Fallback UI text if anything goes wrong loading the weather
+        document.getElementById('condition').textContent = 'Unable to load weather';
+        document.getElementById('temperature').textContent = '--°C';
+        document.getElementById('humidity').textContent = '--%';
+      }
+    }
+
+    // Run the weather simulation once the page loads
+    window.onload = loadWeather;
+  </script>
+
+</body>
+</html>
